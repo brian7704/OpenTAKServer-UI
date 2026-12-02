@@ -11,10 +11,10 @@ export interface TsAppVersion {
 export const versions: TsAppVersion = {
     version: '0.0.0',
     name: 'opentakserver-ui',
-    versionDate: '2026-11-11T02:03:13.768Z',
-    gitCommitHash: 'gd822e25',
-    gitCommitDate: '2026-11-11T01:51:09.000Z',
-    versionLong: '0.0.0-gd822e25',
+    versionDate: '2026-11-11T16:32:55.626Z',
+    gitCommitHash: 'g5e670fa',
+    gitCommitDate: '2026-11-11T02:04:10.000Z',
+    versionLong: '0.0.0-g5e670fa',
     gitTag: 'v1.8.1',
 };
 export default versions;

@@ -21,7 +21,8 @@ export default defineConfig({
     "th",
     "zh_Hans",
     "hu",
-    "cs"
+    "cs",
+    "ja"
   ],
   extract: {
     input: "src/**/*.{js,jsx,ts,tsx}",
