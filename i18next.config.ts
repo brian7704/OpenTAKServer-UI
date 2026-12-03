@@ -20,6 +20,7 @@ export default defineConfig({
     "sv",
     "th",
     "zh_Hans",
+    "zh_Hant",
     "hu",
     "cs",
     "ja"
