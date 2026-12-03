@@ -1866,16 +1866,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mantine/form@npm:^9.6.2":
-  version: 9.6.2
-  resolution: "@mantine/form@npm:9.6.2"
+"@mantine/form@npm:^9.8.3":
+  version: 9.8.3
+  resolution: "@mantine/form@npm:9.8.3"
   dependencies:
     "@standard-schema/spec": "npm:^1.1.0"
     fast-deep-equal: "npm:^3.1.3"
     klona: "npm:^2.0.6"
   peerDependencies:
     react: ^19.2.0
-  checksum: 10c0/59fd975f5f5532fabf83deb0a334d6da5ce02397a00cac5cd7eac5e2505fad2782e90621f22c3d24b9dee304833020afba31086273aca056e74b9db8523f5111
+  checksum: 10c0/50e5698e87213ea13b90dae9c1def70b3edc8f2658314976dcfe3d5790cd049204bba7f0d497a5d8e18f72e42c5e9eed657d3b59b328e22e53895371d98cbff4
   languageName: node
   linkType: hard
 
@@ -9053,7 +9053,7 @@ __metadata:
     "@mantine/charts": "npm:^9.6.2"
     "@mantine/core": "npm:^9.6.2"
     "@mantine/dates": "npm:^9.6.2"
-    "@mantine/form": "npm:^9.6.2"
+    "@mantine/form": "npm:^9.8.3"
     "@mantine/hooks": "npm:^9.6.2"
     "@mantine/notifications": "npm:^9.6.2"
     "@saithodev/ts-appversion": "npm:^2.2.0"
