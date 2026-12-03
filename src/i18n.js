@@ -8,7 +8,7 @@ i18n
     .use(LanguageDetector)
     .use(initReactI18next)
     .init({
-        supportedLngs: ["en", "de", "fr", "es", "pt", "uk", "da", "ko", "pl", "nl", "sv", "th", "zh_Hans", "hu", "cs", "ar", "ja"],
+        supportedLngs: ["en", "de", "fr", "es", "pt", "uk", "da", "ko", "pl", "nl", "sv", "th", "zh_Hans", "zh_Hant", "hu", "cs", "ar", "ja"],
         fallbackLng: "en",
         returnEmptyString: false,
         debug: false,
