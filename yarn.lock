@@ -1888,27 +1888,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mantine/notifications@npm:^9.6.2":
-  version: 9.6.2
-  resolution: "@mantine/notifications@npm:9.6.2"
+"@mantine/notifications@npm:^9.8.3":
+  version: 9.8.3
+  resolution: "@mantine/notifications@npm:9.8.3"
   dependencies:
-    "@mantine/store": "npm:9.6.2"
+    "@mantine/store": "npm:9.8.3"
     react-transition-group: "npm:4.4.5"
   peerDependencies:
-    "@mantine/core": 9.6.2
-    "@mantine/hooks": 9.6.2
+    "@mantine/core": 9.8.3
+    "@mantine/hooks": 9.8.3
     react: ^19.2.0
     react-dom: ^19.2.0
-  checksum: 10c0/f40e4ce4c8c0a8863f6e00dbfe2ae08496a6a989c77a9a4d94eaa6a94dbdd2a8e868d492ef0ab14efd88a65201f65001a7a17d48ddf4ff8cc66ea5f271774f1f
+  checksum: 10c0/1f29306e070e6138d3611d7ed0c09dc4606246e9d9a3c4c80550657122b7fbb8ac62131c0471b03f209f60e44804c9f963e2f1f4507c2b70c035d43b10b94659
   languageName: node
   linkType: hard
 
-"@mantine/store@npm:9.6.2":
-  version: 9.6.2
-  resolution: "@mantine/store@npm:9.6.2"
+"@mantine/store@npm:9.8.3":
+  version: 9.8.3
+  resolution: "@mantine/store@npm:9.8.3"
   peerDependencies:
     react: ^19.2.0
-  checksum: 10c0/edd55dc3028f1a3a91458db6d782fc831a0eccc1d138457cb9e46038008e7c34ae72321e81e235bfca286fc62a1512287e432267095eb42908c795e6408a7fb0
+  checksum: 10c0/3925e3772b4d344b94fadaa55025c5d9078ed821b58c4ec45fe307ccf1f80a9614d790bd050dca9a46de57bcfe589ac9a154a784cfd5ece49b2c109bfd75ffd0
   languageName: node
   linkType: hard
 
@@ -9055,7 +9055,7 @@ __metadata:
     "@mantine/dates": "npm:^9.6.2"
     "@mantine/form": "npm:^9.6.2"
     "@mantine/hooks": "npm:^9.6.2"
-    "@mantine/notifications": "npm:^9.6.2"
+    "@mantine/notifications": "npm:^9.8.3"
     "@saithodev/ts-appversion": "npm:^2.2.0"
     "@storybook/addon-links": "npm:^10.6.5"
     "@storybook/react": "npm:^10.4.0"
