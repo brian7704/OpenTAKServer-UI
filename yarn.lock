@@ -1918,16 +1918,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mantine/charts@npm:^9.6.2":
-  version: 9.6.2
-  resolution: "@mantine/charts@npm:9.6.2"
+"@mantine/charts@npm:^9.8.3":
+  version: 9.8.3
+  resolution: "@mantine/charts@npm:9.8.3"
+  dependencies:
+    es-toolkit: "npm:^1.39.3"
   peerDependencies:
-    "@mantine/core": 9.6.2
-    "@mantine/hooks": 9.6.2
+    "@mantine/core": 9.8.3
+    "@mantine/hooks": 9.8.3
     react: ^19.2.0
     react-dom: ^19.2.0
     recharts: ">=3.2.1"
-  checksum: 10c0/65743d34c55181845bf8159bd9d3b5946ab75b9666051fa3a688dceea09e78d410684712712ed1c54e1b56f4ce875f519e256f0275c720a7aff396cc3cc5b74d
+  checksum: 10c0/bd36a61cc95215bd6f5dc907f638fb04a7d03df17d77da7050ccd0299ed4049c06369a5142793224e1d40d15276d8436c35e6e8b4673903423d105fa1b8bafe8
   languageName: node
   linkType: hard
 
@@ -9120,7 +9122,7 @@ __metadata:
     "@codemirror/view": "npm:^6.43.0"
     "@eslint/js": "npm:^9.12.0"
     "@gfazioli/mantine-led": "npm:^4.0.21"
-    "@mantine/charts": "npm:^9.6.2"
+    "@mantine/charts": "npm:^9.8.3"
     "@mantine/core": "npm:^9.6.2"
     "@mantine/dates": "npm:^9.6.2"
     "@mantine/form": "npm:^9.8.3"
