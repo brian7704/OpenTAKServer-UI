@@ -55,7 +55,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.2.7",
     "react-flags-select": "^2.5.0",
-    "react-geolocated": "^4.5.1",
+    "react-geolocated": "^4.5.2",
     "react-grid-layout": "^2.2.3",
     "react-i18next": "^18.0.3",
     "react-markdown": "^10.1.0",
