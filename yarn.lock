@@ -9123,7 +9123,7 @@ __metadata:
     react-markdown: "npm:^10.1.0"
     react-player: "npm:^3.4.0"
     react-qr-code: "npm:^2.2.0"
-    react-qrcode-logo: "npm:^4.1.0"
+    react-qrcode-logo: "npm:^4.2.1"
     react-resizable: "npm:^4.0.2"
     react-router: "npm:^8.5.1"
     recharts: "npm:3.10.1"
@@ -9988,15 +9988,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-qrcode-logo@npm:^4.1.0":
-  version: 4.1.0
-  resolution: "react-qrcode-logo@npm:4.1.0"
+"react-qrcode-logo@npm:^4.2.1":
+  version: 4.2.1
+  resolution: "react-qrcode-logo@npm:4.2.1"
   dependencies:
     qrcode-generator: "npm:^2.0.4"
   peerDependencies:
     react: ">=18.0.0"
     react-dom: ">=18.0.0"
-  checksum: 10c0/299c51e7dbf18a24d1dfe59a03f38fb71f84ca07a51bf615a31c707f87ace7818c13ebd5110f3f01cab40211c92d5fb0c80d42e212c23df4f3e626fb88af106f
+  checksum: 10c0/62a6d89b145595a4190f0180d612572278a34a0ffba3550e05a9299465126c357afde7216dff053756feaa55a6dcc2f1ae3652d275cfd6d7fbfeae18bedb2dab
   languageName: node
   linkType: hard
 
