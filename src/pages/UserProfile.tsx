@@ -11,13 +11,14 @@ import {
     Tabs,
     useComputedColorScheme,
     Button,
+    Menu,
     Tooltip,
     Switch,
 } from "@mantine/core"
-import axios from "axios";
+import axios from "../axios_config";
 import {apiRoutes} from "@/apiRoutes.tsx";
 import {notifications} from "@mantine/notifications";
-import {IconUsersMinus, IconX, IconDeviceMobile, IconUsersGroup} from "@tabler/icons-react";
+import {IconCheck, IconDeviceMobile, IconDownload, IconUsersGroup, IconUsersMinus, IconX} from "@tabler/icons-react";
 
 interface User {
     id: number;
@@ -74,6 +75,7 @@ interface GroupMemberships {
 export default function UserProfile() {
     const [user, setUser] = useState<User>();
     const [rerender, setRerender] = useState(false);
+    const [generatingConfig, setGeneratingConfig] = useState(false);
     const computedColorScheme = useComputedColorScheme('light', { getInitialValueInEffect: true });
     const [euds, setEuds] = useState<TableData>({
         caption: '',
@@ -156,6 +158,60 @@ export default function UserProfile() {
         setMemberships({...memberships, body: body});
     }
 
+    function generateConfig(targetUsername: string, format: 'atak' | 'itak' | 'bundle') {
+        setGeneratingConfig(true);
+        axios.post(
+            apiRoutes.download_certificate,
+            { username: targetUsername, format },
+            { responseType: 'blob' }
+        ).then((r) => {
+            if (r.status === 200) {
+                const suffix = format === 'itak'
+                    ? '_CONFIG_iTAK.zip'
+                    : format === 'bundle'
+                        ? '_CONFIG_bundle.zip'
+                        : '_CONFIG.zip';
+                const blobUrl = window.URL.createObjectURL(new Blob([r.data], { type: 'application/zip' }));
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.setAttribute('download', `${targetUsername}${suffix}`);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(blobUrl);
+
+                notifications.show({
+                    message: t('Successfully downloaded config package'),
+                    icon: <IconCheck />,
+                    color: 'green',
+                });
+            }
+            setGeneratingConfig(false);
+        }).catch(async (err) => {
+            console.log(err);
+            let errorMessage = t('Failed to generate config data package');
+            if (err.response?.data instanceof Blob) {
+                try {
+                    const parsed = JSON.parse(await err.response.data.text());
+                    if (parsed.error) {
+                        errorMessage = parsed.error;
+                    }
+                } catch {
+                    // Use fallback error message
+                }
+            } else if (err.response?.data?.error) {
+                errorMessage = err.response.data.error;
+            }
+            notifications.show({
+                title: t('Error'),
+                message: errorMessage,
+                icon: <IconX />,
+                color: 'red',
+            });
+            setGeneratingConfig(false);
+        });
+    }
+
     function removeUserFromGroup(username: string, group_name: string, direction: string) {
         axios.delete(apiRoutes.groupMembers, {params: {username, group_name, direction}}).then((r) => {
             if (r.status === 200) {
@@ -194,6 +250,31 @@ export default function UserProfile() {
             <Center mb="md"><Title order={2}>{user?.username}</Title></Center>
             <Center mb="md"><Text>{t("Last Login: ") + user?.last_login_at}</Text></Center>
             <Center mb="md"><Text>{user?.email}</Text></Center>
+            {(localStorage.getItem("administrator") === "true" || localStorage.getItem("username") === user?.username) && user?.username && (
+                <Center mb="md">
+                    <Menu shadow="md" width={200}>
+                        <Menu.Target>
+                            <Button
+                                loading={generatingConfig}
+                                rightSection={<IconDownload size={16} />}
+                            >
+                                {t("Generate Configuration Data Package")}
+                            </Button>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                            <Menu.Item onClick={() => generateConfig(user.username, 'atak')}>
+                                {t("ATAK / WinTAK")}
+                            </Menu.Item>
+                            <Menu.Item onClick={() => generateConfig(user.username, 'itak')}>
+                                {t("iTAK")}
+                            </Menu.Item>
+                            <Menu.Item onClick={() => generateConfig(user.username, 'bundle')}>
+                                {t("Both (.zip)")}
+                            </Menu.Item>
+                        </Menu.Dropdown>
+                    </Menu>
+                </Center>
+            )}
             <Center mb="md" display={localStorage.getItem("username") === user?.username ? "flex" : "none"}><Text mr="md">{t("Language")}</Text><LanguageSelector /></Center>
 
             <Tabs defaultValue="euds">

@@ -1,6 +1,7 @@
 import {
     Button,
     Center, Grid,
+    Menu,
     Modal, MultiSelect,
     Paper,
     PasswordInput,
@@ -13,6 +14,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import {
     IconCheck,
+    IconDownload,
     IconPassword,
     IconUserCog,
     IconUserMinus,
@@ -60,6 +62,7 @@ export default function Users() {
     const [inGroups, setInGroups] = useState<string[]>([]);
     const [outGroups, setOutGroups] = useState<string[]>([]);
     const [loading, setLoading] = useState(false);
+    const [generatingConfigUser, setGeneratingConfigUser] = useState<string | null>(null);
     const [memberships, setMemberships] = useState<TableData>({
         caption: '',
         head: [t('Group Name'), t('Direction'), t('Active')],
@@ -299,6 +302,60 @@ export default function Users() {
         });
     }
 
+    function generateConfig(targetUsername: string, format: 'atak' | 'itak' | 'bundle') {
+        setGeneratingConfigUser(targetUsername);
+        axios.post(
+            apiRoutes.download_certificate,
+            { username: targetUsername, format },
+            { responseType: 'blob' }
+        ).then(r => {
+            if (r.status === 200) {
+                const suffix = format === 'itak'
+                    ? '_CONFIG_iTAK.zip'
+                    : format === 'bundle'
+                        ? '_CONFIG_bundle.zip'
+                        : '_CONFIG.zip';
+                const blobUrl = window.URL.createObjectURL(new Blob([r.data], { type: 'application/zip' }));
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.setAttribute('download', `${targetUsername}${suffix}`);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(blobUrl);
+
+                notifications.show({
+                    message: t('Successfully downloaded config package'),
+                    icon: <IconCheck />,
+                    color: 'green',
+                });
+            }
+            setGeneratingConfigUser(null);
+        }).catch(async err => {
+            console.log(err);
+            let errorMessage = t('Failed to generate config data package');
+            if (err.response?.data instanceof Blob) {
+                try {
+                    const parsed = JSON.parse(await err.response.data.text());
+                    if (parsed.error) {
+                        errorMessage = parsed.error;
+                    }
+                } catch {
+                    // Use fallback error message
+                }
+            } else if (err.response?.data?.error) {
+                errorMessage = err.response.data.error;
+            }
+            notifications.show({
+                title: t('Error'),
+                message: errorMessage,
+                icon: <IconX />,
+                color: 'red',
+            });
+            setGeneratingConfigUser(null);
+        });
+    }
+
     function resetPassword(e:any) {
             e.preventDefault();
             axios.post(
@@ -420,6 +477,31 @@ export default function Users() {
                             >{t("Manage Groups")}</Button>
                         ),
                     },
+                    ...(localStorage.getItem('administrator') === 'true' ? [{
+                        accessor: 'generate_config',
+                        title: '',
+                        render: (row: User) => (
+                            <Menu shadow="md" width={180}>
+                                <Menu.Target>
+                                    <Button
+                                        loading={generatingConfigUser === row.username}
+                                        rightSection={<IconDownload />}
+                                    >{t("Generate Config")}</Button>
+                                </Menu.Target>
+                                <Menu.Dropdown>
+                                    <Menu.Item onClick={() => generateConfig(row.username, 'atak')}>
+                                        {t("ATAK / WinTAK")}
+                                    </Menu.Item>
+                                    <Menu.Item onClick={() => generateConfig(row.username, 'itak')}>
+                                        {t("iTAK")}
+                                    </Menu.Item>
+                                    <Menu.Item onClick={() => generateConfig(row.username, 'bundle')}>
+                                        {t("Both (.zip)")}
+                                    </Menu.Item>
+                                </Menu.Dropdown>
+                            </Menu>
+                        ),
+                    }] : []),
                     {
                         accessor: 'delete_user',
                         title: '',
