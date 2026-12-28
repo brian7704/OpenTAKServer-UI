@@ -66,7 +66,7 @@
     "react-router": "^8.5.1",
     "recharts": "3.10.1",
     "screenfull": "^6.0.2",
-    "semver": "^7.8.0",
+    "semver": "^7.8.6",
     "semver-parser": "^4.2.2",
     "socket.io-client": "^4.8.3",
     "styled-components": "^6.7.0",
