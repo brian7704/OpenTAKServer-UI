@@ -1,11 +1,17 @@
 import {
     Button,
     Center,
-    FileButton, Modal,
+    Checkbox,
+    FileButton,
+    Group,
+    Modal,
     Pagination,
     Table,
     Switch,
-    TableData, useComputedColorScheme, Paper,
+    TableData,
+    TextInput,
+    useComputedColorScheme,
+    Paper,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import React, { useEffect, useState } from 'react';
@@ -54,8 +60,12 @@ export default function DataPackages() {
     const [deleteDataPackageOpen, setDeleteDataPackageOpen] = useState(false);
     const [dataPackageToDelete, setDataPackageToDelete] = useState('');
     const [generatingDataPackage, setGeneratingDataPackage] = useState(false);
+    const [showGenerateModal, setShowGenerateModal] = useState(false);
+    const [serverAddress, setServerAddress] = useState(window.location.hostname);
+    const [martiHttpsPort, setMartiHttpsPort] = useState(8443);
+    const [customServerAddress, setCustomServerAddress] = useState(window.location.hostname);
+    const [saveAsDefault, setSaveAsDefault] = useState(false);
     const [showQrCode, setShowQrCode] = useState(false);
-    const [qrLink, setQrLink] = useState('');
     const [qrHash, setQrHash] = useState('')
     const [qrTitle, setQrTitle] = useState('');
     const [pageSize, setPageSize] = useState(10);
@@ -63,6 +73,28 @@ export default function DataPackages() {
         columnAccessor: 'filename',
         direction: 'asc',
     });
+
+    const effectiveHost = serverAddress || window.location.hostname;
+    const qrLink = qrHash
+        ? `tak://com.atakmap.app/import?url=${encodeURIComponent(
+              `${window.location.protocol}//${effectiveHost}:${martiHttpsPort}/Marti/api/sync/metadata/${qrHash}/tool`
+          )}`
+        : '';
+
+    useEffect(() => {
+        axios.get(apiRoutes.serverAddress).then(r => {
+            if (r.status === 200) {
+                const resolvedAddress = r.data.server_address || window.location.hostname;
+                setServerAddress(resolvedAddress);
+                setCustomServerAddress(resolvedAddress);
+                if (r.data.marti_https_port) {
+                    setMartiHttpsPort(r.data.marti_https_port);
+                }
+            }
+        }).catch(() => {
+            // Fall back to window.location.hostname on older servers without /api/server_address
+        });
+    }, []);
 
     useEffect(() => {
         if (file) {
@@ -170,11 +202,9 @@ export default function DataPackages() {
                     row.download_button = <Button component="a" href={link} key={row.hash}><IconDownload size={14} /></Button>;
                     row.qr_button = <Button
                       onClick={() => {
-                        setShowQrCode(true);
-                        const dp_link = encodeURIComponent(`${window.location.protocol}//${window.location.hostname}:8443/Marti/api/sync/metadata/${row.hash}/tool`)
-                        setQrLink(`tak://com.atakmap.app/import?url=${dp_link}`);
                         setQrHash(row.hash);
                         setQrTitle(row.filename);
+                        setShowQrCode(true);
                     }}
                     ><IconQrcode size={14} /> </Button>;
 
@@ -214,31 +244,58 @@ export default function DataPackages() {
         });
     }
 
-    function generateDataPackage() {
+    async function generateDataPackage() {
         setGeneratingDataPackage(true);
-        axios.post(
-            apiRoutes.generate_certificate,
-            { username: localStorage.getItem('username') }
-        ).then(r => {
+        const trimmedAddress = customServerAddress.trim();
+
+        try {
+            if (saveAsDefault && localStorage.getItem('administrator') === 'true') {
+                try {
+                    const res = await axios.put(apiRoutes.serverAddress, {
+                        server_address: trimmedAddress || null,
+                    });
+                    if (res.status === 200) {
+                        setServerAddress(res.data.server_address || window.location.hostname);
+                    }
+                } catch (err: any) {
+                    notifications.show({
+                        title: t('Failed to update server address'),
+                        message: err.response?.data?.error || err.message,
+                        icon: <IconX />,
+                        color: 'red',
+                    });
+                    return;
+                }
+            }
+
+            const payload: { username: string | null; server_address?: string } = {
+                username: localStorage.getItem('username'),
+            };
+            if (trimmedAddress) {
+                payload.server_address = trimmedAddress;
+            }
+
+            const r = await axios.post(apiRoutes.generate_certificate, payload);
             if (r.status === 200) {
                 notifications.show({
                     message: t('Successfully created data package'),
                     icon: <IconCheck />,
                     color: 'green',
                 });
+                setShowGenerateModal(false);
                 getDatapackages();
-                setGeneratingDataPackage(false);
             }
-        }).catch(err => {
+        } catch (err: any) {
             console.log(err);
             notifications.show({
-                title: 'Error',
-                message: err.response.data.error,
-                icon: <IconCheck />,
+                title: t('Error'),
+                message: err.response?.data?.error || err.message,
+                icon: <IconX />,
                 color: 'red',
             });
+        } finally {
             setGeneratingDataPackage(false);
-        });
+        }
     }
 
     return (
@@ -246,7 +303,53 @@ export default function DataPackages() {
             <FileButton onChange={setFile}>
                 {(props) => <Button mr="md" {...props}>{t("Upload Data Package")}</Button>}
             </FileButton>
-            <Button onClick={() => generateDataPackage()} loading={generatingDataPackage}>{t("Generate Configuration Data Package")}</Button>
+            <Button
+              onClick={() => {
+                  setCustomServerAddress(serverAddress);
+                  setSaveAsDefault(false);
+                  setShowGenerateModal(true);
+              }}
+              loading={generatingDataPackage}
+            >
+                {t("Generate Configuration Data Package")}
+            </Button>
+            <Modal
+              opened={showGenerateModal}
+              onClose={() => {
+                  if (!generatingDataPackage) {
+                      setShowGenerateModal(false);
+                  }
+              }}
+              title={t("Generate Configuration Data Package")}
+            >
+                <TextInput
+                  label={t("Server Address")}
+                  description={t("Hostname or IP address that TAK clients will connect to. Leave blank to use the server default.")}
+                  placeholder={window.location.hostname}
+                  value={customServerAddress}
+                  onChange={(e) => setCustomServerAddress(e.currentTarget.value)}
+                />
+                {localStorage.getItem('administrator') === 'true' && (
+                    <Checkbox
+                      mt="md"
+                      label={t("Save as default server address")}
+                      checked={saveAsDefault}
+                      onChange={(e) => setSaveAsDefault(e.currentTarget.checked)}
+                    />
+                )}
+                <Group justify="flex-end" mt="md">
+                    <Button
+                      variant="default"
+                      onClick={() => setShowGenerateModal(false)}
+                      disabled={generatingDataPackage}
+                    >
+                        {t("Cancel")}
+                    </Button>
+                    <Button onClick={() => generateDataPackage()} loading={generatingDataPackage}>
+                        {t("Generate")}
+                    </Button>
+                </Group>
+            </Modal>
             <Modal opened={deleteDataPackageOpen} onClose={() => setDeleteDataPackageOpen(false)} title={t("Are you sure you want to delete this data package?")}>
                 <Center>
                     <Button

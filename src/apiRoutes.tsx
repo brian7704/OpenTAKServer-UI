@@ -36,6 +36,7 @@ export const apiRoutes = {
   getRecordings: '/api/videos/recordings',
   deleteRecording: '/api/videos/recording',
   adminSettings: '/api/config',
+  serverAddress: '/api/server_address',
   modifyJob: '/api/scheduler/job/modify',
   startSSL: '/api/ssl/start',
   stopSSL: '/api/ssl/stop',
